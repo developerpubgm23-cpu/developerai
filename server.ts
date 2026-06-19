@@ -162,7 +162,7 @@ app.post("/api/chat", async (req, res) => {
     const { message, history, type, modelProvider } = req.body;
     
     let modelName = "llama-3.3-70b-versatile"; 
-    let systemInstruction = "Siz DEVELOPER AI professional yordamchisiz. O'zbek tilida muloyim va foydali javob berasiz.";
+    let systemInstruction = "Siz ZetAI professional yordamchisiz. O'zbek tilida muloyim va foydali javob berasiz.";
 
     if (type === 'code') {
       modelName = "llama-3.3-70b-versatile";
@@ -186,7 +186,7 @@ app.post("/api/chat", async (req, res) => {
 Sizda foydalanuvchi uchun mutlaqo limitsiz kod yozish va taxrirlash imkoniyati faollashtirilgan (No limits!).
 Har bir taqdim qilayotgan kodingizni eng yuqori darajada optimal, benuqson, xavfsiz va chiroyli tartibda, to'g'ri sharhlar bilan o'zbek tilida yozing.`;
     } else if (modelProvider === 'lovable') {
-      systemInstruction = `Siz dunyodagi eng yetakchi full-stack yaratuvchi tizim bo'lmish Lovable AI modelisiz. 
+      systemInstruction = `Siz dunyodagi eng yetakchi full-stack yaratuvchi tizim bo'lmish ZetAI modelisiz. 
 Sizda foydalanuvchi uchun cheksiz operatsiyalar va limitsiz tokenlar tizimi ishga tushirilgan (No code length restrictions).
 Siz tayyorlagan kodlar har doim zamonaviy UI/UX talablariga mos, responsive va to'liq yechim beradigan bo'lishi zarur. O'zbek tilida professional javob bering.`;
     }
@@ -216,12 +216,40 @@ app.post("/api/generate-image", async (req, res) => {
     if (!prompt) {
       return res.status(400).json({ error: "Rasm yaratish uchun prompt kiritilishi shart." });
     }
-    const cleanPrompt = encodeURIComponent(prompt.trim());
+
+    let enhancedPrompt = prompt.trim();
+    try {
+      // Automatic translation and prompt enhancement using Groq
+      const translationResponse = await groq.chat.completions.create({
+        messages: [
+          {
+            role: "system",
+            content: "You are a professional stable diffusion / flux prompt engineer. Translate the user's prompt to English if it is in Uzbek or another language. Then, enhance it into a highly detailed, professional image generation prompt. Add rich descriptions, photorealistic modifiers, lighting parameters (e.g., cinematic, studio, soft sunset lighting), details, and styling cues to make the final image visually stunning, crisp, and high-fidelity (masterpiece level). Keep the output STRICTLY as the final English prompt string, without any introduction, greetings, explanations, or code block markers."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        model: "llama-3.3-70b-versatile",
+        max_tokens: 180
+      });
+
+      const resultText = translationResponse.choices[0]?.message?.content?.trim();
+      if (resultText && resultText.length > 5) {
+        enhancedPrompt = resultText;
+        console.log(`Original prompt: "${prompt}" -> Enhanced prompt: "${enhancedPrompt}"`);
+      }
+    } catch (e) {
+      console.error("Failed to enhance prompt, falling back to original:", e);
+    }
+
+    const cleanPrompt = encodeURIComponent(enhancedPrompt);
     const width = 1024;
     const height = 1024;
     const seed = Math.floor(Math.random() * 1000000);
-    // Pollinations AI high-quality image URL representation
-    const imageUrl = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&enhance=true`;
+    // Explicitly target the state-of-the-art Flux model for ultra-high quality photorealism and details
+    const imageUrl = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&enhance=true&model=flux`;
     
     res.json({ imageUrl });
   } catch (error: any) {
@@ -382,14 +410,14 @@ app.post("/api/github/export", async (req, res) => {
         return res.status(400).json({ error: "Eksport qilish uchun suhbatlar topilmadi." });
       }
 
-      let markdownContent = `# DEVELOPER AI - Suhbatlar Tarixi\n\n`;
+      let markdownContent = `# ZetAI - Suhbatlar Tarixi\n\n`;
       chats.forEach((chat: any) => {
         markdownContent += `## ${chat.title || "Suhbat"} (${new Date(chat.timestamp).toLocaleString("uz-UZ")})\n`;
         markdownContent += `**Turi:** ${chat.type ? chat.type.toUpperCase() : "Nomalum"}\n\n`;
         
         if (Array.isArray(chat.messages)) {
           chat.messages.forEach((msg: any) => {
-            const roleName = msg.role === "user" ? "Foydalanuvchi" : "DEVELOPER AI";
+            const roleName = msg.role === "user" ? "Foydalanuvchi" : "ZetAI";
             const msgText = msg.parts?.[0]?.text || msg.content || "";
             markdownContent += `### 👤 ${roleName}:\n${msgText}\n\n---\n\n`;
           });
@@ -476,7 +504,7 @@ app.post("/api/github/export", async (req, res) => {
 
     // Create a Commit
     const commitPayload: any = {
-      message: type === "chats" ? "Save chat conversations logs from DEVELOPER AI" : "Deploy codebase files from DEVELOPER AI applet workspace",
+      message: type === "chats" ? "Save chat conversations logs from ZetAI" : "Deploy codebase files from ZetAI applet workspace",
       tree: newTreeSha,
     };
     if (lastCommitSha) {

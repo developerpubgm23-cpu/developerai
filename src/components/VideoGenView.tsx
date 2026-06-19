@@ -11,12 +11,12 @@ interface VideoSample {
 }
 
 const VIDEO_LOOPS = {
-  space: "https://assets.mixkit.co/videos/preview/mixkit-star-field-background-909-large.mp4",
-  cyberpunk: "https://assets.mixkit.co/videos/preview/mixkit-neon-lights-of-a-futuristic-city-39832-large.mp4",
-  nature: "https://assets.mixkit.co/videos/preview/mixkit-landscape-of-a-peaceful-river-at-sunset-31623-large.mp4",
-  ocean: "https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-sea-waves-1191-large.mp4",
-  anime: "https://assets.mixkit.co/videos/preview/mixkit-animation-of-clouds-floating-in-the-sky-40286-large.mp4",
-  abstract: "https://assets.mixkit.co/videos/preview/mixkit-flying-through-a-futuristic-tunnel-3112-large.mp4"
+  space: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+  cyberpunk: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+  nature: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+  ocean: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+  anime: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+  abstract: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"
 };
 
 export default function VideoGenView() {

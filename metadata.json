@@ -1,5 +1,5 @@
 {
-  "name": "DEVELOPER AI",
+  "name": "Remix: ZetAI",
   "description": "Professional AI assistant for chat, image generation, coding, and web analysis.",
   "requestFramePermissions": [
     "camera",

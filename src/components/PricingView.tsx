@@ -17,6 +17,11 @@ export default function PricingView() {
   };
 
   const processPayment = async (method: 'checkout' | 'ton') => {
+    if (selectedPlan) {
+      localStorage.setItem('dev_ai_user_plan', selectedPlan.name);
+      // Try to dispatch custom event to update profile view live if open
+      window.dispatchEvent(new Event('profile_active_tab_changed'));
+    }
     if (method === 'ton') {
       let amount = "1835496054";
       if (selectedPlan) {
@@ -112,7 +117,7 @@ export default function PricingView() {
           </motion.div>
           
           <h1 className="text-4xl md:text-6xl font-display font-bold text-gray-900 tracking-tight">
-            Nega <span className="text-blue-600">DEVELOPER AI</span>?
+            Nega <span className="text-blue-600">ZetAI</span>?
           </h1>
           <p className="text-gray-500 text-lg max-w-2xl mx-auto">
             Professional dasturchilar uchun mukammal AI vositalari. Checkout.uz orqali xavfsiz va tezkor to'lovlar.

@@ -4,6 +4,7 @@ import { User, Bot, Loader2, Plus, Share2, History, Trash2, X, MessageSquare, Ch
 import { Message } from '../types';
 import { PromptInputBox } from './PromptInputBox';
 import { MessageFormatter } from './MessageFormatter';
+import ZetAILogo from './ZetAILogo';
 
 interface Conversation {
   id: string;
@@ -22,7 +23,6 @@ export default function ChatView({ type = 'chat' }: ChatViewProps) {
   const [currentConvId, setCurrentConvId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [codeModel, setCodeModel] = useState<'claude-opus' | 'lovable' | 'default'>(() => {
     return (localStorage.getItem('dev_ai_selected_code_model') as any) || 'claude-opus';
   });
@@ -88,38 +88,48 @@ export default function ChatView({ type = 'chat' }: ChatViewProps) {
   }, [messages, isLoading]);
 
   const saveConversationState = (convId: string, updatedMessages: Message[]) => {
-    setConversations(prev => {
-      const idx = prev.findIndex(c => c.id === convId);
-      let updatedList: Conversation[] = [];
-      
-      if (idx !== -1) {
-        // Update existing talk
-        updatedList = [...prev];
-        updatedList[idx] = {
-          ...updatedList[idx],
-          messages: updatedMessages,
-          timestamp: Date.now()
-        };
-      } else {
-        // Create new talk title and entry
-        const firstUserText = updatedMessages.find(m => m.role === 'user')?.parts[0]?.text || 'Yangi suhbat';
-        const cleanTitle = firstUserText.length > 28 ? firstUserText.slice(0, 26) + '...' : firstUserText;
-        
-        const newConv: Conversation = {
-          id: convId,
-          title: cleanTitle,
-          messages: updatedMessages,
-          type: type,
-          timestamp: Date.now()
-        };
-        updatedList = [newConv, ...prev];
+    const saved = localStorage.getItem('dev_ai_conversations');
+    let currentList: Conversation[] = [];
+    if (saved) {
+      try {
+        currentList = JSON.parse(saved);
+      } catch (e) {
+        currentList = [...conversations];
       }
+    } else {
+      currentList = [...conversations];
+    }
+
+    const idx = currentList.findIndex(c => c.id === convId);
+    let updatedList: Conversation[] = [];
+    
+    if (idx !== -1) {
+      // Update existing talk
+      updatedList = [...currentList];
+      updatedList[idx] = {
+        ...updatedList[idx],
+        messages: updatedMessages,
+        timestamp: Date.now()
+      };
+    } else {
+      // Create new talk title and entry
+      const firstUserText = updatedMessages.find(m => m.role === 'user')?.parts[0]?.text || 'Yangi suhbat';
+      const cleanTitle = firstUserText.length > 28 ? firstUserText.slice(0, 26) + '...' : firstUserText;
       
-      localStorage.setItem('dev_ai_conversations', JSON.stringify(updatedList));
-      // Notify navigation sidebar to load the updated conversation list
-      window.dispatchEvent(new CustomEvent('dev_ai_conversations_updated'));
-      return updatedList;
-    });
+      const newConv: Conversation = {
+        id: convId,
+        title: cleanTitle,
+        messages: updatedMessages,
+        type: type,
+        timestamp: Date.now()
+      };
+      updatedList = [newConv, ...currentList];
+    }
+    
+    setConversations(updatedList);
+    localStorage.setItem('dev_ai_conversations', JSON.stringify(updatedList));
+    // Notify navigation sidebar to load the updated conversation list
+    window.dispatchEvent(new CustomEvent('dev_ai_conversations_updated'));
   };
 
   const handleSend = async (message: string) => {
@@ -180,125 +190,25 @@ export default function ChatView({ type = 'chat' }: ChatViewProps) {
     setMessages([]);
   };
 
-  const handleLoadConversation = (conv: Conversation) => {
-    setCurrentConvId(conv.id);
-    setMessages(conv.messages);
-    
-    // Auto collapse drawer on small screen sizes
-    if (window.innerWidth < 768) {
-      setIsSidebarOpen(false);
-    }
-  };
-
-  const handleDeleteConversation = (e: React.MouseEvent, idToDelete: string) => {
-    e.stopPropagation();
-    
-    const updated = conversations.filter(c => c.id !== idToDelete);
-    setConversations(updated);
-    localStorage.setItem('dev_ai_conversations', JSON.stringify(updated));
-    window.dispatchEvent(new CustomEvent('dev_ai_conversations_updated'));
-    
-    if (currentConvId === idToDelete) {
-      setCurrentConvId(null);
-      setMessages([]);
-    }
-  };
-
   const currentTypeTitle = type === 'chat' ? 'Asosiy chat' : type === 'code' ? 'Kod generator' : type === 'code-edit' ? 'Kod taxrirlash' : type === 'translate' ? 'Tarjima' : 'Fayl tahlili';
   const typeConversations = conversations.filter(c => c.type === type);
 
   return (
     <div id="chat-module-container" className="flex h-full w-full bg-transparent overflow-hidden relative font-sans">
       
-      {/* 1. Left Conversation History panel */}
-      <AnimatePresence>
-        {isSidebarOpen && (
-          <motion.div
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 280, opacity: 1 }}
-            exit={{ width: 0, opacity: 0 }}
-            className="h-full bg-white border-r border-gray-100 flex flex-col shrink-0 overflow-hidden relative shadow-sm z-30"
-          >
-            {/* Header of Panel */}
-            <div className="h-16 px-4 border-b border-gray-50 flex items-center justify-between shrink-0 bg-gray-50/50">
-              <div className="flex items-center gap-2">
-                <History size={16} className="text-gray-500" />
-                <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">Suhbatlar tarixi</span>
-              </div>
-              <button 
-                onClick={() => setIsSidebarOpen(false)}
-                className="p-1.5 hover:bg-gray-200/50 text-gray-400 hover:text-gray-900 rounded-lg transition-colors md:hidden"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            {/* Start New Chat Button */}
-            <div className="p-3 border-b border-gray-50 shrink-0">
-              <button
-                onClick={handleStartNewChat}
-                className="w-full flex items-center justify-center gap-2 p-3 bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-600 rounded-2xl text-xs font-bold transition-all shadow-sm border border-blue-100"
-              >
-                <Plus size={15} />
-                Yangi suhbat boshlash
-              </button>
-            </div>
-
-            {/* List of past conversations */}
-            <div className="flex-1 overflow-y-auto p-2 space-y-1 scrollbar-hide bg-white select-none">
-              {typeConversations.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20 text-center px-4 self-center justify-self-center mt-6">
-                  <div className="w-10 h-10 rounded-full bg-gray-50 border border-gray-100/50 flex items-center justify-center mb-3">
-                    <MessageSquare size={16} className="text-gray-300" />
-                  </div>
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest leading-loose">Suhbatlar yo'q</p>
-                  <p className="text-[10px] text-gray-400 mt-1">Suhbatlarni boshlash uchun savolingizni yozib yuboring.</p>
-                </div>
-              ) : (
-                typeConversations.map((conv) => {
-                  const isActive = conv.id === currentConvId;
-                  return (
-                    <div
-                      key={conv.id}
-                      onClick={() => handleLoadConversation(conv)}
-                      className={`flex items-center justify-between group p-3 rounded-xl cursor-pointer transition-all border ${
-                        isActive 
-                          ? 'bg-blue-50/40 border-blue-100 text-blue-900 shadow-sm' 
-                          : 'bg-transparent border-transparent hover:bg-gray-50 text-gray-600 hover:text-gray-900'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <MessageSquare size={15} className={isActive ? 'text-blue-600' : 'text-gray-400'} />
-                        <span className="text-xs font-bold truncate pr-2">{conv.title}</span>
-                      </div>
-                      <button
-                        onClick={(e) => handleDeleteConversation(e, conv.id)}
-                        className="p-1 text-gray-400 hover:text-red-500 hover:bg-red-50/50 active:scale-90 rounded-md opacity-0 group-hover:opacity-100 transition-opacity"
-                        title="O'chirish"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* 2. Main Chat Conversation Pane */}
+      {/* Main Chat Conversation Pane */}
       <div className="flex-1 flex flex-col h-full overflow-hidden relative">
         {/* Top Control Banner bar */}
         <div className="h-16 border-b border-gray-100 flex items-center justify-between px-6 shrink-0 bg-white/40 backdrop-blur-md shadow-sm z-20">
           <div className="flex items-center gap-3">
-            {/* History Toggle button */}
+            {/* New Chat Button */}
             <button
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="p-2 hover:bg-gray-100 text-gray-500 hover:text-gray-900 rounded-xl transition-all active:scale-95 border border-gray-100"
-              title={isSidebarOpen ? "Tarixni yopish" : "Tarixni ochish"}
+              onClick={handleStartNewChat}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 active:scale-95 rounded-xl text-[11px] font-bold transition-all border border-blue-100/40 shadow-sm"
+              title="Yangi suhbat boshlash"
             >
-              <Menu size={16} />
+              <Plus size={13} className="stroke-[2.5]" />
+              <span>Yangi suhbat</span>
             </button>
             <div className="flex flex-col">
               <span className="text-xs font-bold text-gray-900">{currentTypeTitle}</span>
@@ -342,9 +252,9 @@ export default function ChatView({ type = 'chat' }: ChatViewProps) {
                       ? 'bg-emerald-600 text-white shadow-md'
                       : 'text-gray-500 hover:text-gray-900 hover:bg-white/50 bg-transparent'
                   }`}
-                  title="Lovable - To'liq integratsiyalangan limitsiz full-stack kod tuzuvchi"
+                  title="ZetAI - To'liq integratsiyalangan limitsiz full-stack kod tuzuvchi"
                 >
-                  <span>Lovable</span>
+                  <span>ZetAI</span>
                   <span className={`text-[8px] font-bold px-1 py-0.2 rounded uppercase tracking-wide ${
                     codeModel === 'lovable' ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
                   }`}>
@@ -372,8 +282,8 @@ export default function ChatView({ type = 'chat' }: ChatViewProps) {
               className="flex flex-col items-center justify-center pt-24 text-center max-w-2xl px-6 h-full my-auto"
             >
               {/* Construction Crane replacement with animated SVG sparks */}
-              <div className="h-16 w-16 rounded-2xl bg-blue-600 shadow-lg shadow-blue-500/20 flex items-center justify-center mb-8 relative select-none animate-bounce">
-                <Bot className="text-white" size={30} />
+              <div className="relative mb-8 select-none animate-bounce">
+                <ZetAILogo size={56} />
                 <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
@@ -383,7 +293,7 @@ export default function ChatView({ type = 'chat' }: ChatViewProps) {
                 Sizga dasturlash va yechimlarda yordam beruvchi AI tizimi
               </h1>
               <p className="text-gray-500 text-sm leading-relaxed mb-8 max-w-md font-sans">
-                DEVELOPER AI yordamida tezkor ravishda kod shablonlarini tuzing, algoritmlarni muhokama qiling, yoki tarjima qiling.
+                ZetAI yordamida tezkor ravishda kod shablonlarini tuzing, algoritmlarni muhokama qiling, yoki tarjima qiling.
               </p>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-xl text-left select-none">
@@ -442,7 +352,7 @@ export default function ChatView({ type = 'chat' }: ChatViewProps) {
                   </div>
                   <div className="flex items-center gap-3 rounded-2xl px-5 py-4 bg-white border border-gray-100 shadow-sm">
                     <Loader2 size={15} className="animate-spin text-blue-600" />
-                    <span className="text-xs font-bold text-gray-500 animate-pulse">DEVELOPER AI o'ylamoqda...</span>
+                    <span className="text-xs font-bold text-gray-500 animate-pulse">ZetAI o'ylamoqda...</span>
                   </div>
                 </div>
               )}

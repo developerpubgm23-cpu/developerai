@@ -9,7 +9,7 @@
 
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900 font-sans antialiased;
+    @apply bg-white text-gray-900 font-sans antialiased;
   }
 }
 
@@ -328,3 +328,149 @@
   opacity: 1;
   transform: scale(1);
 }
+
+/* --- Gradient Animation Keyframes & Classes --- */
+@keyframes moveHorizontal {
+  0% { transform: translateX(-50%) translateY(-10%); }
+  50% { transform: translateX(50%) translateY(10%); }
+  100% { transform: translateX(-50%) translateY(-10%); }
+}
+@keyframes moveInCircle {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(180deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes moveVertical {
+  0% { transform: translateY(-50%); }
+  50% { transform: translateY(50%); }
+  100% { transform: translateY(-50%); }
+}
+
+.animate-first {
+  animation: moveVertical 30s ease infinite;
+}
+.animate-second {
+  animation: moveInCircle 20s reverse infinite;
+}
+.animate-third {
+  animation: moveInCircle 40s linear infinite;
+}
+.animate-fourth {
+  animation: moveHorizontal 40s ease infinite;
+}
+.animate-fifth {
+  animation: moveVertical 20s ease infinite;
+}
+
+/* --- Dynamic Dark Theme System Overrides --- */
+html.dark, .dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #000000 !important;
+  color: #f3f4f6 !important;
+}
+
+/* Layout & Navigation Darkening */
+.dark aside {
+  background-color: #000000 !important;
+  border-color: #111115 !important;
+}
+
+.dark main {
+  background-color: #000000 !important;
+}
+
+.dark header,
+.dark .border-b,
+.dark .border-r,
+.dark .border {
+  border-color: #1a1a1f !important;
+}
+
+/* Sidebar navigation buttons */
+.dark aside button {
+  color: #9ca3af !important;
+}
+.dark aside button:hover {
+  background-color: #1c1c22 !important;
+  color: #f3f4f6 !important;
+}
+.dark aside button[class*="bg-blue-50"] {
+  background-color: #1e293b !important;
+  color: #60a5fa !important;
+}
+
+/* Content Panel Darkening */
+.dark .bg-white,
+.dark .bg-slate-50,
+.dark .bg-gray-50,
+.dark .bg-gray-50\/20,
+.dark .bg-gray-100 {
+  background-color: #000000 !important;
+}
+
+.dark .text-gray-900,
+.dark .text-slate-900,
+.dark h1, .dark h2, .dark h3 {
+  color: #f3f4f6 !important;
+}
+
+.dark .text-gray-650,
+.dark .text-gray-600,
+.dark .text-gray-500,
+.dark .text-gray-400 {
+  color: #9ca3af !important;
+}
+
+/* Chat bubble styling in Dark Mode */
+.dark .bg-blue-600 {
+  background-color: #2563eb !important; /* Retain branded corporate blue for sent messages */
+}
+.dark .text-white {
+  color: #ffffff !important;
+}
+
+.dark .bg-gray-100\/50,
+.dark .bg-gray-50,
+.dark .bg-gray-100,
+.dark [class*="bg-gray-105"],
+.dark [class*="bg-gray-100"] {
+  background-color: #121216 !important;
+}
+
+/* Interactive elements & cards */
+.dark .shadow-sm,
+.dark .shadow-md,
+.dark .shadow {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #121216 !important;
+  border-color: #27272a !important;
+  color: #ffffff !important;
+}
+
+.dark input:focus,
+.dark textarea:focus {
+  border-color: #3b82f6 !important;
+}
+
+.dark .card {
+  background: #121216 !important;
+  border-color: #1f1f26 !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5) !important;
+}
+.dark .track {
+  color: #f3f4f6 !important;
+}
+.dark .ctrl:hover {
+  color: #ffffff !important;
+  background: #27272f !important;
+}
+
